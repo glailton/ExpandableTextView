@@ -1,0 +1,54 @@
+name: Android CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main, 'feature/**']
+
+permissions:
+  contents: read
+
+jobs:
+  gitflow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check pull request branches
+        env:
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then exit 0; fi
+          if [[ "$GITHUB_BASE_REF" == develop && "$GITHUB_HEAD_REF" == feature/* ]]; then
+            exit 0
+          fi
+          if [[ "$GITHUB_BASE_REF" == main && "$GITHUB_HEAD_REF" == develop && "$SOURCE_REPO" == "$GITHUB_REPOSITORY" ]]; then
+            exit 0
+          fi
+          echo "::error::Open a PR from feature/* to develop, or from this repository's develop to main."
+          exit 1
+
+  android:
+    needs: gitflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build, test and lint both modules
+        run: ./gradlew --max-workers=3 assembleDebug testDebugUnitTest lintDebug
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports
+          path: |
+            */build/reports/tests/
+            */build/reports/lint-results-debug.*
