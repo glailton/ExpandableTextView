@@ -11,7 +11,7 @@ Use `feature/* → develop → main`. Toda integração exige PR. Nunca faça co
 ## 1.0.8 — Publicação automática no Maven Central
 
 - [x] Criar `.github/workflows/ci.yml` para PRs e pushes na `main`. Usar JDK 21, SDK 35 e `./gradlew assembleDebug testDebugUnitTest lintDebug`.
-- [ ] Adicionar um teste de expansão e recolhimento à CI. Os testes de exemplo atuais só verificam uma soma.
+- [x] Testar expansão, recolhimento, texto curto e popup com Robolectric na tarefa `testDebugUnitTest` da CI.
 - [ ] Derivar a versão de publicação da tag `vX.Y.Z` em [expandable-textview/build.gradle](expandable-textview/build.gradle). Manter o build local funcional sem tag.
 - [ ] Proteger as tags de release e restringir as credenciais do Central Portal e da assinatura GPG ao ambiente de publicação do GitHub Actions.
 - [ ] Criar `.github/workflows/release.yml`. Validar a tag, executar a CI no commit marcado e impedir publicações simultâneas da mesma versão.
